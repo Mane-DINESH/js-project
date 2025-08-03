@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Validated Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f1f1;
+      display: flex;
+      justify-content: center;
+      padding-top: 50px;
+    }
+
+    form {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      width: 400px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+
+  <form id="myForm" onsubmit="return validateForm()">
+    <h2>Registration Form</h2>
+
+    <div class="form-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" />
+      <div class="error" id="nameError"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" />
+      <div class="error" id="emailError"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="phone">Phone Number</label>
+      <input type="text" id="phone" />
+      <div class="error" id="phoneError"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" />
+      <div class="error" id="passwordError"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="confirmPassword">Confirm Password</label>
+      <input type="password" id="confirmPassword" />
+      <div class="error" id="confirmPasswordError"></div>
+    </div>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <script>
+    function validateForm() {
+      let valid = true;
+
+      const nameInput = document.getElementById("name");
+      const emailInput = document.getElementById("email");
+      const phoneInput = document.getElementById("phone");
+      const passwordInput = document.getElementById("password");
+      const confirmPasswordInput = document.getElementById("confirmPassword");
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const password = passwordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+
+      // Reset previous error messages
+      document.querySelectorAll(".error").forEach(e => e.textContent = "");
+
+      // Name validation
+      if (name === "" || !/^[A-Za-z\s]+$/.test(name)) {
+        document.getElementById("nameError").textContent = "Please enter a valid name (letters only).";
+        valid = false;
+      }
+
+      // Email validation
+      if (email === "" || !/^\S+@\S+\.\S+$/.test(email)) {
+        document.getElementById("emailError").textContent = "Please enter a valid email address.";
+        valid = false;
+      }
+
+      // Phone validation
+      if (phone === "" || !/^\d{10}$/.test(phone)) {
+        document.getElementById("phoneError").textContent = "Please enter a valid 10-digit phone number.";
+        valid = false;
+      }
+
+      // Password validation
+      if (password.length < 6) {
+        document.getElementById("passwordError").textContent = "Password must be at least 6 characters.";
+        valid = false;
+      }
+
+      // Confirm password validation
+      if (password !== confirmPassword) {
+        document.getElementById("confirmPasswordError").textContent = "Passwords do not match.";
+        valid = false;
+      }
+
+      // Show success alert and reset form if valid
+      if (valid) {
+        alert("Registered Successfully!");
+        document.getElementById("myForm").reset();
+      }
+
+      return false; // Prevent form from actually submitting for demo
+    }
+
+    // Clear individual error messages on input
+    window.onload = function () {
+      const fields = [
+        { id: "name", errorId: "nameError", validate: () => /^[A-Za-z\s]+$/.test(document.getElementById("name").value.trim()) },
+        { id: "email", errorId: "emailError", validate: () => /^\S+@\S+\.\S+$/.test(document.getElementById("email").value.trim()) },
+        { id: "phone", errorId: "phoneError", validate: () => /^\d{10}$/.test(document.getElementById("phone").value.trim()) },
+        { id: "password", errorId: "passwordError", validate: () => document.getElementById("password").value.length >= 6 },
+        { id: "confirmPassword", errorId: "confirmPasswordError", validate: () => document.getElementById("password").value === document.getElementById("confirmPassword").value }
+      ];
+
+      fields.forEach(field => {
+        document.getElementById(field.id).addEventListener("input", function () {
+          if (field.validate()) {
+            document.getElementById(field.errorId).textContent = "";
+          }
+        });
+      });
+    };
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+<style>
+    /* styles.css */
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f0f0f0;
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+.calculator {
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+       width: 416px;
+}
+
+#display {
+    width: 100%;
+    padding: 20px;
+    border: none;
+    border-bottom: 1px solid #ccc;
+    font-size: 2em;
+    text-align: right;
+    background-color: #fff;
+    box-sizing: border-box;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+}
+
+.btn {
+    padding: 20px;
+    font-size: 1.5em;
+    border: none;
+    background-color: #f9f9f9;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn:hover {
+    background-color: #e0e0e0;
+}
+
+.operator {
+    background-color: #f9a825;
+    color: white;
+}
+
+.operator:hover {
+    background-color: #f57f17;
+}
+
+#equals {
+    background-color: #4caf50;
+    color: white;
+    grid-column: span 2;
+}
+
+#equals:hover {
+    background-color: #388e3c;
+}
+
+#decimal {
+    background-color: #e0e0e0;
+}
+
+</style>
+</head>
+<body>
+   
+    <div class="calculator">
+         <h1 style="text-align: center;"> Calculator</h1>
+        <input type="text" id="display" disabled>
+        <div class="buttons">
+            <button class="btn operator" id="clear">C</button>
+            <button class="btn operator" id="divide">/</button>
+            <button class="btn operator" id="multiply">*</button>
+            <button class="btn operator" id="subtract">-</button>
+            <button class="btn operator" id="add">+</button>
+            <button class="btn" id="7">7</button>
+            <button class="btn" id="8">8</button>
+            <button class="btn" id="9">9</button>
+            <button class="btn" id="4">4</button>
+            <button class="btn" id="5">5</button>
+            <button class="btn" id="6">6</button>
+            <button class="btn" id="1">1</button>
+            <button class="btn" id="2">2</button>
+            <button class="btn" id="3">3</button>
+            <button class="btn" id="0">0</button>
+            <button class="btn" id="decimal">.</button>
+            <button class="btn operator" id="equals">=</button>
+        </div>
+    </div>
+
+    <script>
+        // scripts.js
+
+document.addEventListener('DOMContentLoaded', function() {
+    const display = document.getElementById('display');
+    let currentInput = '';
+    let operator = '';
+    let previousInput = '';
+
+    function updateDisplay(value) {
+        display.value = value;
+    }
+
+    function handleNumber(number) {
+        currentInput += number;
+        updateDisplay(currentInput);
+    }
+
+    function handleOperator(op) {
+        if (currentInput === '' && op !== '-') {
+            return; // Do nothing if there's no number and operator isn't '-'
+        }
+
+        if (operator !== '') {
+            calculate();
+        }
+
+        previousInput = currentInput;
+        currentInput = '';
+        operator = op;
+    }
+
+    function calculate() {
+        if (operator === '' || currentInput === '' || previousInput === '') {
+            return; // No calculation if there's no operator or input
+        }
+
+        const prev = parseFloat(previousInput);
+        const curr = parseFloat(currentInput);
+
+        let result;
+        switch (operator) {
+            case '+':
+                result = prev + curr;
+                break;
+            case '-':
+                result = prev - curr;
+                break;
+            case '*':
+                result = prev * curr;
+                break;
+            case '/':
+                result = prev / curr;
+                break;
+            default:
+                return;
+        }
+
+        currentInput = result.toString();
+        operator = '';
+        previousInput = '';
+        updateDisplay(currentInput);
+    }
+
+    function clearDisplay() {
+        currentInput = '';
+        operator = '';
+        previousInput = '';
+        updateDisplay('');
+    }
+
+    document.querySelectorAll('.btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const value = this.id;
+
+            if (value === 'clear') {
+                clearDisplay();
+            } else if (value === 'equals') {
+                calculate();
+            } else if (['add', 'subtract', 'multiply', 'divide'].includes(value)) {
+                handleOperator({
+                    'add': '+',
+                    'subtract': '-',
+                    'multiply': '*',
+                    'divide': '/'
+                }[value]);
+            } else {
+                handleNumber(value);
+            }
+        });
+    });
+
+    document.getElementById('decimal').addEventListener('click', function() {
+        if (!currentInput.includes('.')) {
+            handleNumber('.');
+        }
+    });
+});
+
+    </script>
+</body>
+</html>
